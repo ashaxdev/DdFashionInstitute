@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DD Fashion Institute – CRM Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Jost:wght@300;400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink-deep: #e8739a; --pink-mid: #f0a0be; --pink-soft: #f9d0e0;
+    --pink-blush: #fde8f0; --pink-pale: #fff4f8; --white: #ffffff;
+    --rose: #d4547a; --rose-dark: #b03668;
+    --text-dark: #2d1a24; --text-mid: #7a4d60; --text-light: #b88ea0;
+    --sidebar-bg: #fdf0f5; --card-bg: #ffffff; --border: rgba(232,115,154,.15);
+    --green: #3db87e; --red: #e05c72; --blue: #5b8dee; --orange: #e8934c;
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Jost',sans-serif;background:var(--pink-pale);color:var(--text-dark);display:flex;min-height:100vh}
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--pink-pale)}::-webkit-scrollbar-thumb{background:var(--pink-mid);border-radius:4px}
+
+  /* SIDEBAR */
+  .sidebar{width:244px;min-height:100vh;background:var(--sidebar-bg);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:100;overflow-y:auto;box-shadow:4px 0 32px rgba(232,115,154,.06)}
+  .sb-logo{padding:1.8rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.8rem}
+  .sb-logo-text{font-family:'Great Vibes',cursive;font-size:1.6rem;color:var(--rose-dark);line-height:1}
+  .sb-logo small{display:block;font-family:'Jost',sans-serif;font-size:.63rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--text-light);margin-top:.15rem}
+  .sb-section{padding:1.4rem 1rem .4rem;font-size:.63rem;letter-spacing:.22em;text-transform:uppercase;color:var(--text-light);font-weight:600}
+  .nav-item{display:flex;align-items:center;gap:.9rem;padding:.72rem 1.2rem;cursor:pointer;transition:all .2s;border-left:2px solid transparent;font-size:.87rem;color:var(--text-mid);border-radius:0 8px 8px 0;margin-right:.5rem}
+  .nav-item:hover{background:rgba(232,115,154,.07);color:var(--text-dark)}
+  .nav-item.active{background:linear-gradient(90deg,rgba(232,115,154,.12),rgba(232,115,154,.04));color:var(--rose-dark);border-left-color:var(--pink-deep);font-weight:500}
+  .nav-item .icon{font-size:.95rem;width:20px;text-align:center}
+  .sb-footer{margin-top:auto;padding:1.4rem;border-top:1px solid var(--border);display:flex;align-items:center;gap:.8rem}
+  .user-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--pink-soft),var(--pink-mid));display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+  .user-name{font-size:.85rem;font-weight:600;color:var(--text-dark)}.user-role{font-size:.7rem;color:var(--text-light)}
+
+  /* MAIN */
+  .main{margin-left:244px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+  .topbar{padding:1rem 2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(255,244,248,.9);backdrop-filter:blur(12px);position:sticky;top:0;z-index:50}
+  .tb-title{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:700;color:var(--text-dark)}
+  .tb-right{display:flex;align-items:center;gap:1rem}
+  .tb-search{background:var(--white);border:1.5px solid var(--border);color:var(--text-dark);padding:.5rem 1rem;border-radius:50px;font-family:'Jost',sans-serif;font-size:.85rem;outline:none;width:220px;transition:all .2s}
+  .tb-search:focus{border-color:var(--pink-deep);box-shadow:0 0 0 3px rgba(232,115,154,.1)}
+  .tb-btn{background:linear-gradient(135deg,var(--pink-deep),var(--rose));color:white;border:none;padding:.5rem 1.2rem;border-radius:50px;font-weight:600;font-size:.8rem;letter-spacing:.06em;cursor:pointer;box-shadow:0 4px 16px rgba(232,115,154,.3);transition:all .2s}
+  .tb-btn:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(232,115,154,.4)}
+  .notif{position:relative;cursor:pointer;font-size:1.2rem}
+  .notif::after{content:'';position:absolute;top:0;right:0;width:7px;height:7px;background:var(--red);border-radius:50%;border:1.5px solid var(--pink-pale)}
+
+  /* PAGES */
+  .page{display:none;padding:2rem}.page.active{display:block}
+
+  /* STAT CARDS */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-bottom:2rem}
+  .scard{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:1.5rem;position:relative;overflow:hidden;transition:all .2s;box-shadow:0 2px 16px rgba(232,115,154,.06)}
+  .scard:hover{box-shadow:0 8px 32px rgba(232,115,154,.14);transform:translateY(-2px)}
+  .scard::before{content:'';position:absolute;top:0;right:0;width:80px;height:80px;background:radial-gradient(circle,rgba(232,115,154,.08),transparent);border-radius:50%;transform:translate(20px,-20px)}
+  .sc-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--pink-blush),var(--pink-soft));display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:.8rem;box-shadow:0 4px 12px rgba(232,115,154,.15)}
+  .sc-val{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:var(--text-dark);margin-bottom:.15rem}
+  .sc-lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-light)}
+  .sc-change{font-size:.73rem;margin-top:.45rem}.up{color:var(--green)}.dn{color:var(--red)}
+
+  /* PANELS */
+  .dash-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem}
+  .panel{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:1.5rem;box-shadow:0 2px 16px rgba(232,115,154,.05)}
+  .panel-title{font-weight:600;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dark);margin-bottom:1.2rem;display:flex;justify-content:space-between;align-items:center}
+  .panel-title span{color:var(--text-light);font-size:.73rem;text-transform:none;letter-spacing:0;font-weight:400}
+
+  /* TABLE */
+  table{width:100%;border-collapse:collapse}
+  th{font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--text-light);padding:.7rem 1rem;border-bottom:1px solid var(--border);text-align:left;font-weight:600}
+  td{padding:.82rem 1rem;border-bottom:1px solid rgba(232,115,154,.05);font-size:.87rem;vertical-align:middle}
+  tr:hover td{background:rgba(232,115,154,.02)}tr:last-child td{border-bottom:none}
+
+  /* BADGES */
+  .badge{display:inline-block;padding:.2rem .7rem;border-radius:50px;font-size:.68rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+  .b-new{background:rgba(91,141,238,.1);color:var(--blue)}.b-pro{background:rgba(232,147,76,.1);color:var(--orange)}.b-enr{background:rgba(61,184,126,.1);color:var(--green)}.b-rej{background:rgba(224,92,114,.1);color:var(--red)}.b-fol{background:rgba(232,115,154,.1);color:var(--pink-deep)}.b-pai{background:rgba(61,184,126,.1);color:var(--green)}.b-pen{background:rgba(232,147,76,.1);color:var(--orange)}.b-par{background:rgba(232,115,154,.1);color:var(--pink-deep)}
+
+  .act-btn{background:none;border:1px solid var(--border);color:var(--text-light);padding:.28rem .7rem;font-size:.74rem;cursor:pointer;transition:all .2s;font-family:'Jost',sans-serif;border-radius:50px;margin-right:.3rem}
+  .act-btn:hover{border-color:var(--pink-deep);color:var(--pink-deep)}
+
+  /* PIPELINE */
+  .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:.8rem}
+  .pcol{background:rgba(255,255,255,.7);border:1px solid var(--border);border-radius:14px;padding:1rem}
+  .pcol-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+  .pcol-lbl{font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;font-weight:600}
+  .pcol-cnt{width:22px;height:22px;border-radius:50%;background:var(--pink-blush);color:var(--rose-dark);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700}
+  .pcard{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:.8rem;margin-bottom:.5rem;cursor:grab;transition:all .2s;box-shadow:0 2px 8px rgba(232,115,154,.06)}
+  .pcard:hover{border-color:var(--pink-mid);transform:translateY(-2px);box-shadow:0 6px 20px rgba(232,115,154,.14)}
+  .pcard-name{font-size:.85rem;font-weight:600;margin-bottom:.2rem;color:var(--text-dark)}
+  .pcard-course{font-size:.72rem;color:var(--text-light);margin-bottom:.4rem}
+  .pcard-date{font-size:.68rem;color:var(--text-light)}
+
+  /* CHARTS */
+  .chart-bars{display:flex;align-items:flex-end;gap:.5rem;height:100px;margin-top:.5rem}
+  .cbar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:.3rem}
+  .cbar{width:100%;background:var(--pink-blush);border-radius:4px 4px 0 0;position:relative;transition:height .5s}
+  .cbar-fill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,var(--pink-deep),var(--pink-mid));border-radius:4px 4px 0 0;transition:height .8s ease}
+  .cbar-month{font-size:.63rem;color:var(--text-light)}
+
+  /* ACTIVITY */
+  .act-item{display:flex;gap:1rem;padding:.75rem 0;border-bottom:1px solid rgba(232,115,154,.06)}
+  .act-item:last-child{border-bottom:none}
+  .act-dot{width:8px;height:8px;border-radius:50%;margin-top:.35rem;flex-shrink:0}
+  .act-text{font-size:.84rem;line-height:1.4;color:var(--text-dark)}
+  .act-time{font-size:.7rem;color:var(--text-light);margin-top:.15rem}
+
+  /* UPCOMING */
+  .up-item{display:flex;gap:1rem;padding:.75rem 0;border-bottom:1px solid rgba(232,115,154,.06);align-items:center}
+  .up-item:last-child{border-bottom:none}
+  .up-date{text-align:center;min-width:40px;background:var(--pink-blush);padding:.4rem .5rem;border-radius:8px}
+  .up-day{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;color:var(--rose-dark);line-height:1}
+  .up-mon{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-light)}
+  .up-info h4{font-size:.84rem;font-weight:600;color:var(--text-dark)}.up-info p{font-size:.74rem;color:var(--text-light)}
+
+  /* PROGRESS */
+  .prog{height:5px;background:var(--pink-blush);border-radius:3px;margin-top:.35rem}
+  .prog-fill{height:100%;background:linear-gradient(90deg,var(--pink-deep),var(--pink-mid));border-radius:3px}
+
+  /* MODAL */
+  .mover{position:fixed;inset:0;background:rgba(45,26,36,.55);z-index:2000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px);padding:1rem}
+  .mover.open{display:flex}
+  .modal{background:var(--white);border-radius:24px;padding:2.5rem;width:520px;max-width:95vw;max-height:92vh;overflow-y:auto;position:relative;box-shadow:0 32px 80px rgba(232,115,154,.25);border:1px solid var(--border);animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes popIn{from{opacity:0;transform:scale(.87) translateY(24px)}to{opacity:1;transform:none}}
+  .modal-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;color:var(--text-dark);margin-bottom:1.5rem}
+  .m-close{position:absolute;top:1.2rem;right:1.4rem;background:var(--pink-blush);border:none;color:var(--rose-dark);width:32px;height:32px;border-radius:50%;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+  .m-close:hover{background:var(--pink-soft)}
+  .fg{margin-bottom:1rem}.fg label{display:block;font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-light);margin-bottom:.4rem}
+  .fg input,.fg select,.fg textarea{width:100%;background:var(--pink-pale);border:1.5px solid var(--border);color:var(--text-dark);padding:.7rem 1rem;border-radius:10px;font-family:'Jost',sans-serif;font-size:.88rem;outline:none;transition:all .2s;appearance:none}
+  .fg input:focus,.fg select:focus{border-color:var(--pink-deep);background:white;box-shadow:0 0 0 3px rgba(232,115,154,.1)}.fg select option{background:white}.fg textarea{height:70px;resize:none}
+  .fgrow{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+  .save-btn{width:100%;background:linear-gradient(135deg,var(--pink-deep),var(--rose));color:white;border:none;padding:.9rem;border-radius:50px;font-weight:700;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;margin-top:.5rem;box-shadow:0 4px 18px rgba(232,115,154,.35);transition:all .2s}
+  .save-btn:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(232,115,154,.48)}
+
+  /* TABS */
+  .tabs{display:flex;gap:0;margin-bottom:1.5rem;border-bottom:1px solid var(--border)}
+  .tab{padding:.65rem 1.4rem;font-size:.82rem;cursor:pointer;border-bottom:2px solid transparent;color:var(--text-light);transition:all .2s;font-weight:500;margin-bottom:-1px}
+  .tab.active{border-bottom-color:var(--pink-deep);color:var(--rose-dark)}.tab:hover{color:var(--text-dark)}
+
+  /* FILTER SELECTS */
+  .filter-select{background:var(--white);border:1.5px solid var(--border);color:var(--text-dark);padding:.48rem .9rem;font-size:.83rem;font-family:'Jost',sans-serif;outline:none;cursor:pointer;border-radius:50px;margin-right:.5rem;appearance:none;transition:all .2s}
+  .filter-select:focus{border-color:var(--pink-deep)}
+
+  /* RESPONSIVE */
+  @media(max-width:1024px){.sidebar{width:200px}.main{margin-left:200px}.stats-grid{grid-template-columns:repeat(2,1fr)}.dash-grid{grid-template-columns:1fr}.pipeline{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.sidebar{display:none}.main{margin-left:0}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div>
+      <div class="sb-logo-text">DD Fashion</div>
+      <small>CRM Portal</small>
+    </div>
+  </div>
+  <div class="sb-section">Main</div>
+  <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="icon">📊</span> Dashboard</div>
+  <div class="nav-item" onclick="showPage('enquiries',this)"><span class="icon">📩</span> Enquiries</div>
+  <div class="nav-item" onclick="showPage('students',this)"><span class="icon">🎓</span> Students</div>
+  <div class="nav-item" onclick="showPage('pipeline',this)"><span class="icon">📋</span> Pipeline</div>
+  <div class="sb-section">Management</div>
+  <div class="nav-item" onclick="showPage('courses',this)"><span class="icon">📚</span> Courses</div>
+  <div class="nav-item" onclick="showPage('fees',this)"><span class="icon">💰</span> Fees & Payments</div>
+  <div class="nav-item" onclick="showPage('events',this)"><span class="icon">📅</span> Events</div>
+  <div class="nav-item" onclick="showPage('reports',this)"><span class="icon">📈</span> Reports</div>
+  <div class="sb-section">Settings</div>
+  <div class="nav-item" onclick="showPage('settings',this)"><span class="icon">⚙️</span> Settings</div>
+  <div class="nav-item" onclick="window.location='index.html'"><span class="icon">🌐</span> View Website</div>
+  <div class="sb-footer">
+    <div class="user-av">👩‍💼</div>
+    <div><div class="user-name">Admin</div><div class="user-role">DD Fashion Institute</div></div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-title" id="pageTitle">Dashboard</div>
+    <div class="tb-right">
+      <input class="tb-search" type="text" placeholder="🔍 Search students, enquiries…" id="gSearch" oninput="globalSearch(this.value)">
+      <div class="notif" title="Notifications">🔔</div>
+      <button class="tb-btn" onclick="openAddEnq()">+ Add Enquiry</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="stats-grid">
+      <div class="scard"><div class="sc-icon">📩</div><div class="sc-val" id="statEnq">0</div><div class="sc-lbl">Total Enquiries</div><div class="sc-change up">↑ 18% this month</div></div>
+      <div class="scard"><div class="sc-icon">🎓</div><div class="sc-val" id="statStud">0</div><div class="sc-lbl">Enrolled Students</div><div class="sc-change up">↑ 8% this month</div></div>
+      <div class="scard"><div class="sc-icon">💰</div><div class="sc-val">₹24.6L</div><div class="sc-lbl">Revenue YTD</div><div class="sc-change up">↑ 12% vs last yr</div></div>
+      <div class="scard"><div class="sc-icon">🎯</div><div class="sc-val" id="statConv">0%</div><div class="sc-lbl">Conversion Rate</div><div class="sc-change dn">↓ 2% this month</div></div>
+    </div>
+    <div class="dash-grid">
+      <div>
+        <div class="panel" style="margin-bottom:1.5rem">
+          <div class="panel-title">Recent Enquiries <span>Last 7 days</span></div>
+          <table><thead><tr><th>Name</th><th>Course</th><th>Date</th><th>Status</th></tr></thead><tbody id="dashEnqBody"></tbody></table>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Enquiries by Month <span>2025</span></div>
+          <div class="chart-bars" id="chartBars"></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1.5rem">
+        <div class="panel"><div class="panel-title">Recent Activity</div><div id="actFeed"></div></div>
+        <div class="panel"><div class="panel-title">Upcoming Events</div><div id="upEvents"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENQUIRIES -->
+  <div class="page" id="page-enquiries">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:.8rem">
+      <div>
+        <select class="filter-select" id="fStatus" onchange="renderEnqTable()"><option value="">All Status</option><option>New</option><option>Prospect</option><option>Follow-up</option><option>Enrolled</option><option>Rejected</option></select>
+        <select class="filter-select" id="fCourse" onchange="renderEnqTable()"><option value="">All Courses</option><option>B.Sc Fashion Design</option><option>B.Sc Fashion Technology</option><option>Styling & Image Consulting</option><option>Luxury Brand Management</option><option>Jewellery Design</option><option>Fashion Merchandising</option></select>
+      </div>
+      <button class="tb-btn" onclick="openAddEnq()">+ Add Enquiry</button>
+    </div>
+    <div class="panel"><table><thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Email</th><th>Course</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="enqTableBody"></tbody></table></div>
+  </div>
+
+  <!-- STUDENTS -->
+  <div class="page" id="page-students">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+      <p style="font-size:.85rem;color:var(--text-light)">Showing enrolled students</p>
+      <button class="tb-btn" onclick="openAddEnq()">+ Add Student</button>
+    </div>
+    <div class="panel"><table><thead><tr><th>#</th><th>Student</th><th>Course</th><th>Batch</th><th>Fees</th><th>Status</th><th>Actions</th></tr></thead><tbody id="studTableBody"></tbody></table></div>
+  </div>
+
+  <!-- PIPELINE -->
+  <div class="page" id="page-pipeline">
+    <p style="color:var(--text-light);font-size:.85rem;margin-bottom:1.5rem">Drag and drop cards to update pipeline stages.</p>
+    <div class="pipeline" id="pipelineBoard"></div>
+  </div>
+
+  <!-- COURSES -->
+  <div class="page" id="page-courses">
+    <div class="stats-grid">
+      <div class="scard"><div class="sc-icon">📗</div><div class="sc-val">6</div><div class="sc-lbl">Active Courses</div></div>
+      <div class="scard"><div class="sc-icon">👥</div><div class="sc-val">170</div><div class="sc-lbl">Total Seats</div></div>
+      <div class="scard"><div class="sc-icon">✅</div><div class="sc-val">118</div><div class="sc-lbl">Seats Filled</div></div>
+      <div class="scard"><div class="sc-icon">📊</div><div class="sc-val">69%</div><div class="sc-lbl">Occupancy</div></div>
+    </div>
+    <div class="panel"><div class="panel-title">Course Overview</div><table><thead><tr><th>Course</th><th>Duration</th><th>Fee/yr</th><th>Seats</th><th>Enrolled</th><th>Occupancy</th></tr></thead><tbody id="courseTableBody"></tbody></table></div>
+  </div>
+
+  <!-- FEES -->
+  <div class="page" id="page-fees">
+    <div class="stats-grid">
+      <div class="scard"><div class="sc-icon">✅</div><div class="sc-val">₹18.4L</div><div class="sc-lbl">Collected</div></div>
+      <div class="scard"><div class="sc-icon">⏳</div><div class="sc-val">₹6.2L</div><div class="sc-lbl">Pending</div></div>
+      <div class="scard"><div class="sc-icon">❌</div><div class="sc-val">₹1.1L</div><div class="sc-lbl">Overdue</div></div>
+      <div class="scard"><div class="sc-icon">🎁</div><div class="sc-val">₹3.5L</div><div class="sc-lbl">Scholarships</div></div>
+    </div>
+    <div class="panel"><div class="panel-title">Fee Transactions</div><table><thead><tr><th>Student</th><th>Course</th><th>Amount</th><th>Date</th><th>Method</th><th>Status</th></tr></thead><tbody id="feesTableBody"></tbody></table></div>
+  </div>
+
+  <!-- EVENTS -->
+  <div class="page" id="page-events">
+    <div class="panel"><div class="panel-title">Upcoming Events</div><table><thead><tr><th>Event</th><th>Date</th><th>Venue</th><th>Audience</th><th>Status</th></tr></thead><tbody id="eventsTableBody"></tbody></table></div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="page" id="page-reports">
+    <div class="stats-grid">
+      <div class="scard"><div class="sc-icon">📩</div><div class="sc-val" id="rE">0</div><div class="sc-lbl">Enquiries YTD</div></div>
+      <div class="scard"><div class="sc-icon">🎓</div><div class="sc-val" id="rN">0</div><div class="sc-lbl">Enrolled YTD</div></div>
+      <div class="scard"><div class="sc-icon">📉</div><div class="sc-val" id="rD">0</div><div class="sc-lbl">Rejected</div></div>
+      <div class="scard"><div class="sc-icon">💼</div><div class="sc-val">98%</div><div class="sc-lbl">Placement Rate</div></div>
+    </div>
+    <div class="dash-grid">
+      <div class="panel"><div class="panel-title">Enquiries by Course</div><div id="cReport"></div></div>
+      <div class="panel"><div class="panel-title">Lead Sources</div><div id="sReport"></div></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div class="panel" style="max-width:500px">
+      <div class="panel-title">Institute Settings</div>
+      <div class="fg"><label>Institute Name</label><input type="text" value="DD Fashion Institute"></div>
+      <div class="fg"><label>Email</label><input type="email" value="admin@ddfashion.edu.in"></div>
+      <div class="fg"><label>Phone</label><input type="tel" value="+91 44 2345 6789"></div>
+      <div class="fg"><label>Address</label><textarea>42, Anna Salai, Teynampet, Chennai – 600018</textarea></div>
+      <div class="fg"><label>Academic Year</label><select><option>2025–2026</option><option>2024–2025</option></select></div>
+      <button class="save-btn" onclick="alert('🌸 Settings saved successfully!')">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ENQUIRY MODAL -->
+<div class="mover" id="addModal">
+  <div class="modal">
+    <button class="m-close" onclick="closeModal('addModal')">✕</button>
+    <div class="modal-title">New Enquiry 🌸</div>
+    <div class="fgrow">
+      <div class="fg"><label>First Name</label><input type="text" id="eF" placeholder="Ananya"></div>
+      <div class="fg"><label>Last Name</label><input type="text" id="eL" placeholder="Reddy"></div>
+    </div>
+    <div class="fg"><label>Phone</label><input type="tel" id="ePh" placeholder="+91 98765 43210"></div>
+    <div class="fg"><label>Email</label><input type="email" id="eEm" placeholder="you@example.com"></div>
+    <div class="fg"><label>Course</label><select id="eCo"><option>B.Sc Fashion Design</option><option>B.Sc Fashion Technology</option><option>Styling & Image Consulting</option><option>Luxury Brand Management</option><option>Jewellery Design</option><option>Fashion Merchandising</option></select></div>
+    <div class="fgrow">
+      <div class="fg"><label>Status</label><select id="eSt"><option>New</option><option>Prospect</option><option>Follow-up</option><option>Enrolled</option><option>Rejected</option></select></div>
+      <div class="fg"><label>Source</label><select id="eSo"><option>Walk-in</option><option>Website</option><option>Instagram</option><option>Facebook</option><option>Reference</option><option>Event</option></select></div>
+    </div>
+    <div class="fg"><label>Notes</label><textarea id="eNo" placeholder="Any notes…"></textarea></div>
+    <button class="save-btn" onclick="addEnquiry()">Save Enquiry ✿</button>
+  </div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="mover" id="viewModal">
+  <div class="modal">
+    <button class="m-close" onclick="closeModal('viewModal')">✕</button>
+    <div class="modal-title" id="vName"></div>
+    <div id="vContent"></div>
+  </div>
+</div>
+
+<script>
+// DATA
+let enquiries=[
+  {id:1,first:'Ananya',last:'Reddy',phone:'+91 98765 43210',email:'ananya@gmail.com',course:'B.Sc Fashion Design',status:'Enrolled',source:'Website',date:'2025-04-10',notes:'Interested in scholarships'},
+  {id:2,first:'Karthik',last:'Iyer',phone:'+91 87654 32109',email:'karthik@gmail.com',course:'Luxury Brand Management',status:'Prospect',source:'Instagram',date:'2025-04-12',notes:'Wants brochure'},
+  {id:3,first:'Nithya',last:'Balakumar',phone:'+91 76543 21098',email:'nithya@gmail.com',course:'Styling & Image Consulting',status:'Enrolled',source:'Reference',date:'2025-03-28',notes:'Fee partially paid'},
+  {id:4,first:'Rahul',last:'Mehta',phone:'+91 65432 10987',email:'rahul@gmail.com',course:'Fashion Merchandising',status:'New',source:'Facebook',date:'2025-04-15',notes:''},
+  {id:5,first:'Priya',last:'Singh',phone:'+91 54321 09876',email:'priya@gmail.com',course:'B.Sc Fashion Technology',status:'Follow-up',source:'Walk-in',date:'2025-04-08',notes:'Call Friday'},
+  {id:6,first:'Meera',last:'Kumar',phone:'+91 43210 98765',email:'meera@gmail.com',course:'Jewellery Design',status:'Enrolled',source:'Event',date:'2025-03-15',notes:''},
+  {id:7,first:'Arjun',last:'Nair',phone:'+91 32109 87654',email:'arjun@gmail.com',course:'B.Sc Fashion Design',status:'Rejected',source:'Website',date:'2025-04-01',notes:'Eligibility not met'},
+  {id:8,first:'Divya',last:'Sharma',phone:'+91 21098 76543',email:'divya@gmail.com',course:'B.Sc Fashion Technology',status:'New',source:'Instagram',date:'2025-04-16',notes:''},
+  {id:9,first:'Siddharth',last:'Rao',phone:'+91 10987 65432',email:'siddharth@gmail.com',course:'Luxury Brand Management',status:'Follow-up',source:'Reference',date:'2025-04-11',notes:'Call Monday'},
+  {id:10,first:'Lakshmi',last:'Venkat',phone:'+91 09876 54321',email:'lakshmi@gmail.com',course:'Fashion Merchandising',status:'Enrolled',source:'Website',date:'2025-03-20',notes:'Full fee paid'},
+];
+let nextId=11;
+
+const courses=[
+  {name:'B.Sc Fashion Design',dur:'3 Years',fee:'₹75,000',seats:40,enrolled:28},
+  {name:'B.Sc Fashion Technology',dur:'3 Years',fee:'₹80,000',seats:35,enrolled:22},
+  {name:'Styling & Image Consulting',dur:'1 Year',fee:'₹55,000',seats:25,enrolled:18},
+  {name:'Luxury Brand Management',dur:'1 Year',fee:'₹90,000',seats:20,enrolled:15},
+  {name:'Jewellery Design',dur:'6 Months',fee:'₹40,000',seats:20,enrolled:14},
+  {name:'Fashion Merchandising',dur:'1 Year',fee:'₹60,000',seats:30,enrolled:21},
+];
+
+const fees=[
+  {student:'Ananya Reddy',course:'Fashion Design',amount:'₹75,000',date:'2025-04-10',method:'UPI',status:'Paid'},
+  {student:'Nithya Balakumar',course:'Styling',amount:'₹27,500',date:'2025-04-05',method:'Bank Transfer',status:'Partial'},
+  {student:'Meera Kumar',course:'Jewellery Design',amount:'₹40,000',date:'2025-03-16',method:'Cheque',status:'Paid'},
+  {student:'Lakshmi Venkat',course:'Merchandising',amount:'₹60,000',date:'2025-03-21',method:'UPI',status:'Paid'},
+  {student:'Priya Singh',course:'Fashion Technology',amount:'₹80,000',date:'—',method:'—',status:'Pending'},
+  {student:'Rahul Mehta',course:'Merchandising',amount:'₹60,000',date:'—',method:'—',status:'Pending'},
+];
+
+const events=[
+  {name:'Open House 2025',date:'2025-05-10',venue:'Main Campus',audience:'Prospective Students',status:'Upcoming'},
+  {name:'Annual Fashion Show',date:'2025-06-15',venue:'Chennai Trade Centre',audience:'All Students & Alumni',status:'Upcoming'},
+  {name:'Industry Masterclass',date:'2025-04-28',venue:'Seminar Hall A',audience:'3rd Year Students',status:'Upcoming'},
+  {name:'Portfolio Submission',date:'2025-04-20',venue:'Online',audience:'Applicants',status:'This Week'},
+  {name:'Batch 2025 Induction',date:'2025-07-01',venue:'Auditorium',audience:'New Students',status:'Planned'},
+];
+
+const activity=[
+  {color:'var(--green)',text:'Ananya Reddy enrolled in B.Sc Fashion Design',time:'2 hours ago'},
+  {color:'var(--blue)',text:'New enquiry from Divya Sharma (Instagram)',time:'4 hours ago'},
+  {color:'var(--pink-deep)',text:'Fee payment received from Lakshmi Venkat',time:'1 day ago'},
+  {color:'var(--orange)',text:'Follow-up scheduled for Priya Singh',time:'1 day ago'},
+  {color:'var(--red)',text:'Application rejected: Arjun Nair (eligibility)',time:'2 days ago'},
+];
+
+// HELPERS
+const badgeMap={New:'b-new',Prospect:'b-pro',Enrolled:'b-enr',Rejected:'b-rej','Follow-up':'b-fol',Paid:'b-pai',Pending:'b-pen',Partial:'b-par',Upcoming:'b-new','This Week':'b-fol',Planned:'b-pro'};
+const badge=s=>`<span class="badge ${badgeMap[s]||'b-new'}">${s}</span>`;
+const stageColor=s=>({New:'var(--blue)',Prospect:'var(--orange)','Follow-up':'var(--pink-deep)',Enrolled:'var(--green)',Rejected:'var(--red)'}[s]||'var(--text-dark)');
+
+function updateStats(){
+  const enr=enquiries.filter(e=>e.status==='Enrolled').length;
+  document.getElementById('statEnq').textContent=enquiries.length;
+  document.getElementById('statStud').textContent=enr;
+  document.getElementById('statConv').textContent=Math.round(enr/enquiries.length*100)+'%';
+  const re=document.getElementById('rE'),rn=document.getElementById('rN'),rd=document.getElementById('rD');
+  if(re)re.textContent=enquiries.length;if(rn)rn.textContent=enr;if(rd)rd.textContent=enquiries.filter(e=>e.status==='Rejected').length;
+}
+
+function renderDashboard(){
+  updateStats();
+  const recent=[...enquiries].sort((a,b)=>b.id-a.id).slice(0,5);
+  document.getElementById('dashEnqBody').innerHTML=recent.map(e=>`<tr><td><strong>${e.first} ${e.last}</strong></td><td>${e.course.split(' ').slice(0,3).join(' ')}</td><td style="color:var(--text-light)">${e.date}</td><td>${badge(e.status)}</td></tr>`).join('');
+
+  const months=['Jan','Feb','Mar','Apr','May','Jun'],vals=[12,19,15,enquiries.length,8,5],max=Math.max(...vals);
+  document.getElementById('chartBars').innerHTML=months.map((m,i)=>`<div class="cbar-wrap"><div class="cbar" style="height:80px"><div class="cbar-fill" style="height:${vals[i]/max*80}px"></div></div><div class="cbar-month">${m}</div></div>`).join('');
+
+  document.getElementById('actFeed').innerHTML=activity.map(a=>`<div class="act-item"><div class="act-dot" style="background:${a.color}"></div><div><div class="act-text">${a.text}</div><div class="act-time">${a.time}</div></div></div>`).join('');
+
+  document.getElementById('upEvents').innerHTML=events.slice(0,3).map(e=>{const d=new Date(e.date);return`<div class="up-item"><div class="up-date"><div class="up-day">${d.getDate()}</div><div class="up-mon">${d.toLocaleString('default',{month:'short'})}</div></div><div class="up-info"><h4>${e.name}</h4><p>${e.venue}</p></div></div>`}).join('');
+}
+
+function renderEnqTable(){
+  const sf=document.getElementById('fStatus')?.value||'',cf=document.getElementById('fCourse')?.value||'';
+  let data=enquiries;
+  if(sf)data=data.filter(e=>e.status===sf);if(cf)data=data.filter(e=>e.course===cf);
+  document.getElementById('enqTableBody').innerHTML=data.map((e,i)=>`<tr><td style="color:var(--text-light)">${i+1}</td><td><strong>${e.first} ${e.last}</strong></td><td style="color:var(--text-light)">${e.phone}</td><td style="color:var(--text-light)">${e.email}</td><td>${e.course}</td><td style="color:var(--text-light)">${e.date}</td><td>${badge(e.status)}</td><td><button class="act-btn" onclick="viewEnq(${e.id})">View</button><button class="act-btn" onclick="changeStatus(${e.id})">Status</button></td></tr>`).join('');
+}
+
+function renderStudents(){
+  const enr=enquiries.filter(e=>e.status==='Enrolled');
+  document.getElementById('studTableBody').innerHTML=enr.map((e,i)=>`<tr><td style="color:var(--text-light)">${i+1}</td><td><strong>${e.first} ${e.last}</strong><br><span style="font-size:.72rem;color:var(--text-light)">${e.email}</span></td><td>${e.course}</td><td>2025–26</td><td><span style="color:var(--green);font-size:.8rem">✓ Paid</span></td><td>${badge('Enrolled')}</td><td><button class="act-btn" onclick="viewEnq(${e.id})">View</button></td></tr>`).join('');
+}
+
+function renderPipeline(){
+  const stages=['New','Prospect','Follow-up','Enrolled','Rejected'];
+  document.getElementById('pipelineBoard').innerHTML=stages.map(s=>{
+    const cards=enquiries.filter(e=>e.status===s);
+    return`<div class="pcol" ondragover="event.preventDefault()" ondrop="drop(event,'${s}')"><div class="pcol-hdr"><span class="pcol-lbl" style="color:${stageColor(s)}">${s}</span><span class="pcol-cnt">${cards.length}</span></div>${cards.map(e=>`<div class="pcard" draggable="true" ondragstart="drag(event,${e.id})"><div class="pcard-name">${e.first} ${e.last}</div><div class="pcard-course">${e.course.split(' ').slice(0,3).join(' ')}</div><div class="pcard-date">${e.date}</div></div>`).join('')}</div>`;
+  }).join('');
+}
+let dragId=null;
+function drag(e,id){dragId=id}
+function drop(e,s){e.preventDefault();if(dragId){const eq=enquiries.find(q=>q.id===dragId);if(eq){eq.status=s;renderPipeline();updateStats()}}}
+
+function renderCourses(){
+  document.getElementById('courseTableBody').innerHTML=courses.map(c=>{
+    const pct=Math.round(c.enrolled/c.seats*100);
+    return`<tr><td><strong>${c.name}</strong></td><td>${c.dur}</td><td>${c.fee}/yr</td><td>${c.seats}</td><td>${c.enrolled}</td><td><div style="min-width:110px">${pct}%<div class="prog"><div class="prog-fill" style="width:${pct}%"></div></div></div></td></tr>`;
+  }).join('');
+}
+
+function renderFees(){document.getElementById('feesTableBody').innerHTML=fees.map(f=>`<tr><td><strong>${f.student}</strong></td><td>${f.course}</td><td style="color:var(--pink-deep);font-weight:600">${f.amount}</td><td style="color:var(--text-light)">${f.date}</td><td>${f.method}</td><td>${badge(f.status)}</td></tr>`).join('')}
+
+function renderEvents(){document.getElementById('eventsTableBody').innerHTML=events.map(e=>`<tr><td><strong>${e.name}</strong></td><td>${e.date}</td><td>${e.venue}</td><td style="color:var(--text-light)">${e.audience}</td><td>${badge(e.status)}</td></tr>`).join('')}
+
+function renderReports(){
+  updateStats();
+  document.getElementById('cReport').innerHTML=courses.map(c=>{const cnt=enquiries.filter(e=>e.course===c.name).length,pct=Math.round(cnt/enquiries.length*100);return`<div style="margin-bottom:.8rem"><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.3rem"><span>${c.name.split(' ').slice(0,3).join(' ')}</span><span style="color:var(--pink-deep);font-weight:600">${cnt}</span></div><div class="prog"><div class="prog-fill" style="width:${pct}%"></div></div></div>`}).join('');
+  const sources=['Website','Instagram','Facebook','Walk-in','Reference','Event'];
+  document.getElementById('sReport').innerHTML=sources.map(s=>{const cnt=enquiries.filter(e=>e.source===s).length,pct=Math.round(cnt/enquiries.length*100);return`<div style="margin-bottom:.8rem"><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.3rem"><span>${s}</span><span style="color:var(--pink-deep);font-weight:600">${cnt}</span></div><div class="prog"><div class="prog-fill" style="width:${pct}%"></div></div></div>`}).join('');
+}
+
+const pageTitles={dashboard:'Dashboard',enquiries:'Enquiries',students:'Students',pipeline:'Pipeline',courses:'Courses',fees:'Fees & Payments',events:'Events',reports:'Reports',settings:'Settings'};
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  document.getElementById('pageTitle').textContent=pageTitles[id]||id;
+  if(id==='enquiries')renderEnqTable();else if(id==='students')renderStudents();else if(id==='pipeline')renderPipeline();else if(id==='courses')renderCourses();else if(id==='fees')renderFees();else if(id==='events')renderEvents();else if(id==='reports')renderReports();else if(id==='dashboard')renderDashboard();
+}
+
+function openAddEnq(){document.getElementById('addModal').classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.mover').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+
+function addEnquiry(){
+  const first=document.getElementById('eF').value.trim();if(!first){alert('Please enter first name');return}
+  const enq={id:nextId++,first,last:document.getElementById('eL').value,phone:document.getElementById('ePh').value,email:document.getElementById('eEm').value,course:document.getElementById('eCo').value,status:document.getElementById('eSt').value,source:document.getElementById('eSo').value,date:new Date().toISOString().split('T')[0],notes:document.getElementById('eNo').value};
+  enquiries.unshift(enq);
+  activity.unshift({color:'var(--blue)',text:`New enquiry from ${enq.first} ${enq.last} (${enq.source})`,time:'Just now'});
+  closeModal('addModal');renderDashboard();renderEnqTable();
+  alert(`🌸 Enquiry from ${enq.first} ${enq.last} saved!`);
+  ['eF','eL','ePh','eEm','eNo'].forEach(id=>document.getElementById(id).value='');
+}
+
+function viewEnq(id){
+  const e=enquiries.find(q=>q.id===id);if(!e)return;
+  document.getElementById('vName').textContent=`${e.first} ${e.last}`;
+  document.getElementById('vContent').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0">${[['Phone',e.phone],['Email',e.email],['Course',e.course],['Source',e.source],['Date',e.date],['Status',badge(e.status)]].map(([l,v])=>`<div><div style="font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-light);font-weight:600;margin-bottom:.25rem">${l}</div><div>${v}</div></div>`).join('')}</div>${e.notes?`<div style="margin-top:1rem;padding:1rem;background:var(--pink-blush);border-radius:10px;font-size:.85rem;color:var(--text-mid)">${e.notes}</div>`:''}<div style="display:flex;gap:.8rem;margin-top:1.5rem"><button class="tb-btn" onclick="changeStatus(${e.id});closeModal('viewModal')">Update Status</button><button class="act-btn" style="padding:.6rem 1.2rem" onclick="closeModal('viewModal')">Close</button></div>`;
+  document.getElementById('viewModal').classList.add('open');
+}
+
+function changeStatus(id){
+  const e=enquiries.find(q=>q.id===id);if(!e)return;
+  const all=['New','Prospect','Follow-up','Enrolled','Rejected'];
+  const next=all[(all.indexOf(e.status)+1)%all.length];
+  if(confirm(`Change ${e.first} ${e.last}'s status to "${next}"?`)){e.status=next;renderEnqTable();renderDashboard();renderStudents();renderPipeline()}
+}
+
+function globalSearch(val){
+  if(!val)return;
+  const res=enquiries.filter(e=>(e.first+' '+e.last).toLowerCase().includes(val.toLowerCase())||e.email.toLowerCase().includes(val.toLowerCase())||e.course.toLowerCase().includes(val.toLowerCase()));
+  if(res.length){showPage('enquiries',document.querySelector('[onclick*="enquiries"]'));document.getElementById('enqTableBody').innerHTML=res.map((e,i)=>`<tr><td style="color:var(--text-light)">${i+1}</td><td><strong>${e.first} ${e.last}</strong></td><td>${e.phone}</td><td>${e.email}</td><td>${e.course}</td><td>${e.date}</td><td>${badge(e.status)}</td><td><button class="act-btn" onclick="viewEnq(${e.id})">View</button></td></tr>`).join('')}
+}
+
+renderDashboard();
+</script>
+</body>
+</html>
